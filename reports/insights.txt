@@ -1,0 +1,31 @@
+Sales growth 2015->2018: 51%; profit growth: 89%
+
+Overall margin: 12.5% on $2,297,201 sales
+
+Margin by discount band:
+          lines        sales      profit  margin
+Discount                                        
+none       4798  1087908.470  320987.603   0.295
+1-20%      3803   846522.240  100785.474   0.119
+21-40%      460   234137.898  -35817.466  -0.153
+>40%        933   128632.252  -99558.590  -0.774
+
+Loss-making sub-categories:
+Sub-Category
+Tables      -17725.0
+Bookcases    -3473.0
+Supplies     -1189.0
+
+Return rate by region:
+Region
+West       15.3%
+East        5.2%
+South       4.3%
+Central     4.0%
+
+Biggest loss-making states:
+State
+Texas          -25729.0
+Ohio           -16971.0
+Pennsylvania   -15560.0
+Illinois       -12608.0

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Performance Dashboard | Temitope Abisola</title>
+<meta name="description" content="Interactive retail sales and profitability dashboard built with Python and Plotly.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  :root { --bg:#070B16; --panel:#0E1528; --stroke:rgba(255,255,255,.09); --text:#EEF2FF; --muted:#9AA6C3; --blue:#4F6FFF; --cyan:#22D3EE; --red:#FB7185; --green:#34D399; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 24px clamp(14px, 3vw, 32px) 40px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.02em; }
+  .sub { color: var(--muted); margin-top: 4px; }
+  header a { color: var(--cyan); text-decoration: none; font-weight: 500; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 14px; background: var(--panel); border: 1px solid var(--stroke); border-radius: 16px; margin-bottom: 16px; }
+  .filters label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  select, button { font: inherit; color: var(--text); background: #16203B; border: 1px solid var(--stroke); border-radius: 10px; padding: 8px 12px; min-height: 40px; }
+  select { min-width: 150px; }
+  button { cursor: pointer; background: transparent; }
+  button:hover { border-color: var(--cyan); }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--panel); border: 1px solid var(--stroke); border-radius: 16px; padding: 16px 18px; }
+  .kpi span { color: var(--muted); font-size: 13px; }
+  .kpi strong { display: block; font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; white-space: nowrap; }
+  .kpi small { font-size: 12.5px; font-weight: 600; }
+  .up { color: var(--green); } .down { color: var(--red); } .flat { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--stroke); border-radius: 16px; padding: 16px 16px 8px; }
+  .card h2 { margin: 0 0 2px; font-size: 1rem; }
+  .card p { margin: 0; color: var(--muted); font-size: 13px; }
+  .chart { height: 320px; }
+  .w12 { grid-column: span 12; } .w7 { grid-column: span 7; } .w5 { grid-column: span 5; } .w6 { grid-column: span 6; } .w4 { grid-column: span 4; } .w8 { grid-column: span 8; }
+  .findings { background: linear-gradient(135deg, rgba(79,111,255,.18), rgba(34,211,238,.06)); border: 1px solid rgba(79,111,255,.35); border-radius: 16px; padding: 16px 20px; margin-bottom: 16px; }
+  .findings h2 { margin: 0 0 6px; font-size: 1rem; }
+  .findings ul { margin: 0; padding-left: 18px; color: #D5DCF5; }
+  .findings li { margin: 3px 0; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 18px; }
+  footer a { color: var(--cyan); }
+  @media (max-width: 1000px) { .kpis { grid-template-columns: repeat(3, minmax(0,1fr)); } .w7,.w5,.w6,.w4,.w8 { grid-column: span 12; } }
+  @media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } .kpi strong { font-size: 1.35rem; } select { min-width: 0; width: 100%; } .filters label { flex: 1 1 45%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Sales Performance Dashboard</h1>
+      <div class="sub">US office-supplies retailer, 9,994 order lines, Jan 2015 – Dec 2018</div>
+    </div>
+    <a href="https://github.com/Maltigold/sales-performance-dashboard">View the code on GitHub</a>
+  </header>
+
+  <section class="findings" aria-label="Key findings">
+    <h2>Key findings (all years)</h2>
+    <ul>
+      <li>Sales grew 51% from 2015 to 2018 and profit grew 89%, so the business became more profitable as it grew.</li>
+      <li>Discounts above 20% lose money: order lines discounted 21–40% run at a −15% margin, and above 40% at −77%.</li>
+      <li>Tables (−$17.7k), Bookcases and Supplies are the only loss-making sub-categories.</li>
+      <li>The West has the highest profit but a 15% return rate, three times the other regions.</li>
+    </ul>
+  </section>
+
+  <div class="filters" role="group" aria-label="Filters">
+    <label>Year<select id="f-year"></select></label>
+    <label>Region<select id="f-region"></select></label>
+    <label>Category<select id="f-category"></select></label>
+    <label>Segment<select id="f-segment"></select></label>
+    <button id="reset" type="button">Reset filters</button>
+  </div>
+
+  <div class="kpis" aria-live="polite">
+    <div class="kpi"><span>Sales</span><strong id="k-sales">–</strong><small id="d-sales"></small></div>
+    <div class="kpi"><span>Profit</span><strong id="k-profit">–</strong><small id="d-profit"></small></div>
+    <div class="kpi"><span>Profit margin</span><strong id="k-margin">–</strong><small id="d-margin"></small></div>
+    <div class="kpi"><span>Orders</span><strong id="k-orders">–</strong><small id="d-orders"></small></div>
+    <div class="kpi"><span>Return rate</span><strong id="k-returns">–</strong><small id="d-returns"></small></div>
+  </div>
+
+  <div class="grid">
+    <div class="card w12"><h2>Monthly sales and profit</h2><p>Sales peak every September, November and December.</p><div id="c-trend" class="chart"></div></div>
+    <div class="card w7"><h2>Profit by sub-category</h2><p>Red bars lose money.</p><div id="c-sub" class="chart" style="height:430px"></div></div>
+    <div class="card w5"><h2>Discount vs profit margin</h2><p>Margin by discount band.</p><div id="c-disc" class="chart" style="height:430px"></div></div>
+    <div class="card w8"><h2>Profit by state</h2><p>Hover a state for details.</p><div id="c-map" class="chart" style="height:380px"></div></div>
+    <div class="card w4"><h2>Return rate by region</h2><p>Share of order lines returned.</p><div id="c-ret" class="chart" style="height:380px"></div></div>
+  </div>
+
+  <footer>
+    Data: Sample Superstore dataset (Tableau sample data). Cleaned and analysed in Python (pandas), visualised with Plotly.
+    Built by <a href="https://maltigold.github.io/Portfolio/">Temitope Abisola</a>.
+  </footer>
+</div>
+
+<script>
+{
+  const DATA = /*__DATA__*/null;
+  const D = DATA.dims;
+  // row: [ym, region, state, category, sub, segment, sales, profit, discount, returned, orderId]
+  const rows = DATA.rows;
+  const years = [...new Set(rows.map(r => r[0].slice(0, 4)))].sort();
+
+  const fill = (id, opts) => { document.getElementById(id).innerHTML = ['<option value="">All</option>', ...opts.map((o, i) => `<option value="${typeof o === 'string' && id === 'f-year' ? o : i}">${o}</option>`)].join(''); };
+  fill('f-year', years); fill('f-region', D.Region); fill('f-category', D.Category); fill('f-segment', D.Segment);
+
+  const sel = id => document.getElementById(id).value;
+  const money = v => (v < 0 ? '−$' : '$') + (Math.abs(v) >= 1e6 ? (Math.abs(v) / 1e6).toFixed(2) + 'M' : Math.abs(v) >= 1e3 ? (Math.abs(v) / 1e3).toFixed(1) + 'k' : Math.abs(v).toFixed(0));
+  const pct = v => (v * 100).toFixed(1) + '%';
+
+  const base = { paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: 'Inter, sans-serif', color: '#C9D1EA', size: 12 },
+    margin: { l: 56, r: 16, t: 16, b: 44 }, xaxis: { gridcolor: 'rgba(255,255,255,.06)', zerolinecolor: 'rgba(255,255,255,.2)' },
+    yaxis: { gridcolor: 'rgba(255,255,255,.06)', zerolinecolor: 'rgba(255,255,255,.25)' }, hoverlabel: { bgcolor: '#16203B', bordercolor: '#22D3EE', font: { color: '#EEF2FF' } } };
+  const cfg = { displayModeBar: false, responsive: true };
+
+  function filtered(ignoreYear = false) {
+    const y = ignoreYear ? '' : sel('f-year'), rg = sel('f-region'), c = sel('f-category'), sg = sel('f-segment');
+    return rows.filter(r => (!y || r[0].startsWith(y)) && (rg === '' || r[1] == rg) && (c === '' || r[3] == c) && (sg === '' || r[5] == sg));
+  }
+  function totals(rs) {
+    let s = 0, p = 0, ret = 0; const o = new Set();
+    for (const r of rs) { s += r[6]; p += r[7]; ret += r[9]; o.add(r[10]); }
+    return { sales: s, profit: p, margin: s ? p / s : 0, orders: o.size, returns: rs.length ? ret / rs.length : 0 };
+  }
+  function delta(el, now, prev, kind) {
+    const node = document.getElementById(el);
+    if (prev == null) { node.textContent = ''; return; }
+    let d, txt;
+    if (kind === 'pp') { d = now - prev; txt = (d >= 0 ? '+' : '−') + Math.abs(d * 100).toFixed(1) + ' pts vs last year'; }
+    else { d = prev ? (now - prev) / Math.abs(prev) : 0; txt = (d >= 0 ? '+' : '−') + Math.abs(d * 100).toFixed(1) + '% vs last year'; }
+    const good = el === 'd-returns' ? d <= 0 : d >= 0;
+    node.className = Math.abs(d) < 1e-9 ? 'flat' : good ? 'up' : 'down';
+    node.textContent = txt;
+  }
+
+  function render() {
+    const rs = filtered();
+    const t = totals(rs);
+    document.getElementById('k-sales').textContent = money(t.sales);
+    document.getElementById('k-profit').textContent = money(t.profit);
+    document.getElementById('k-margin').textContent = pct(t.margin);
+    document.getElementById('k-orders').textContent = t.orders.toLocaleString();
+    document.getElementById('k-returns').textContent = pct(t.returns);
+
+    const y = sel('f-year');
+    let prev = null;
+    if (y && years.indexOf(y) > 0) {
+      const py = String(+y - 1);
+      prev = totals(filtered(true).filter(r => r[0].startsWith(py)));
+    }
+    delta('d-sales', t.sales, prev && prev.sales);
+    delta('d-profit', t.profit, prev && prev.profit);
+    delta('d-margin', t.margin, prev && prev.margin, 'pp');
+    delta('d-orders', t.orders, prev && prev.orders);
+    delta('d-returns', t.returns, prev && prev.returns, 'pp');
+    if (!prev) for (const id of ['d-sales','d-profit','d-margin','d-orders','d-returns']) { const n = document.getElementById(id); n.className = 'flat'; n.textContent = y ? '' : 'Pick a year to compare'; }
+
+    // trend
+    const months = {};
+    for (const r of rs) { const m = months[r[0]] || (months[r[0]] = [0, 0]); m[0] += r[6]; m[1] += r[7]; }
+    const ms = Object.keys(months).sort();
+    Plotly.react('c-trend', [
+      { x: ms, y: ms.map(m => months[m][0]), type: 'bar', name: 'Sales', marker: { color: 'rgba(79,111,255,.75)' }, hovertemplate: '%{x|%b %Y}<br>Sales $%{y:,.0f}<extra></extra>' },
+      { x: ms, y: ms.map(m => months[m][1]), type: 'scatter', mode: 'lines+markers', name: 'Profit', line: { color: '#22D3EE', width: 2.5 }, marker: { size: 5 }, hovertemplate: '%{x|%b %Y}<br>Profit $%{y:,.0f}<extra></extra>' },
+    ], { ...base, legend: { orientation: 'h', y: 1.12, x: 0 }, xaxis: { ...base.xaxis, type: 'date', tickformat: '%b %Y' }, yaxis: { ...base.yaxis, type: 'linear', tickprefix: '$', tickformat: '~s' } }, cfg);
+
+    // sub-category
+    const sub = {};
+    for (const r of rs) { const s = sub[r[4]] || (sub[r[4]] = [0, 0]); s[0] += r[6]; s[1] += r[7]; }
+    const subs = Object.keys(sub).sort((a, b) => sub[a][1] - sub[b][1]);
+    Plotly.react('c-sub', [{ type: 'bar', orientation: 'h', y: subs.map(i => D['Sub-Category'][i]), x: subs.map(i => sub[i][1]),
+      marker: { color: subs.map(i => sub[i][1] < 0 ? '#FB7185' : '#4F6FFF') }, customdata: subs.map(i => [sub[i][0], sub[i][0] ? sub[i][1] / sub[i][0] : 0]),
+      hovertemplate: '%{y}<br>Profit $%{x:,.0f}<br>Sales $%{customdata[0]:,.0f}<br>Margin %{customdata[1]:.1%}<extra></extra>' }],
+      { ...base, margin: { ...base.margin, l: 96 }, xaxis: { ...base.xaxis, type: 'linear', tickprefix: '$', tickformat: '~s' } }, cfg);
+
+    // discount bands
+    const bands = ['No discount', '1–20%', '21–40%', 'Over 40%'], b = bands.map(() => [0, 0, 0]);
+    for (const r of rs) { const i = r[8] === 0 ? 0 : r[8] <= .2 ? 1 : r[8] <= .4 ? 2 : 3; b[i][0] += r[6]; b[i][1] += r[7]; b[i][2]++; }
+    const mg = b.map(x => x[0] ? x[1] / x[0] : 0);
+    Plotly.react('c-disc', [{ type: 'bar', x: bands, y: mg, marker: { color: mg.map(v => v < 0 ? '#FB7185' : '#34D399') }, text: mg.map((v, i) => b[i][2] ? pct(v) : 'no sales'), textposition: 'outside', cliponaxis: false,
+      customdata: b.map(x => [x[2], x[1]]), hovertemplate: '%{x}<br>Margin %{y:.1%}<br>%{customdata[0]:,} order lines<br>Profit $%{customdata[1]:,.0f}<extra></extra>' }],
+      { ...base, yaxis: { ...base.yaxis, type: 'linear', tickformat: '.0%', rangemode: 'tozero' } }, cfg);
+
+    // map
+    const st = {};
+    for (const r of rs) { const s = st[r[2]] || (st[r[2]] = [0, 0]); s[0] += r[6]; s[1] += r[7]; }
+    const ks = Object.keys(st);
+    const maxAbs = Math.max(1, ...ks.map(k => Math.abs(st[k][1])));
+    Plotly.react('c-map', [{ type: 'choropleth', locationmode: 'USA-states', locations: ks.map(k => DATA.stateCodes[k]), z: ks.map(k => st[k][1]),
+      text: ks.map(k => D.State[k]), customdata: ks.map(k => st[k][0]), zmin: -maxAbs, zmax: maxAbs, zmid: 0,
+      colorscale: [[0, '#FB7185'], [0.5, '#1E2A4A'], [1, '#22D3EE']], marker: { line: { color: '#070B16', width: .6 } },
+      colorbar: { tickprefix: '$', tickformat: '~s', thickness: 12, outlinewidth: 0 },
+      hovertemplate: '%{text}<br>Profit $%{z:,.0f}<br>Sales $%{customdata:,.0f}<extra></extra>' }],
+      { ...base, margin: { l: 0, r: 0, t: 0, b: 0 }, geo: { scope: 'usa', bgcolor: 'rgba(0,0,0,0)', lakecolor: 'rgba(0,0,0,0)', showlakes: false, landcolor: '#141C33', subunitcolor: '#070B16' } }, cfg);
+
+    // returns by region
+    const rr = D.Region.map(() => [0, 0]);
+    for (const r of rs) { rr[r[1]][0] += r[9]; rr[r[1]][1]++; }
+    const rv = rr.map(x => x[1] ? x[0] / x[1] : 0);
+    Plotly.react('c-ret', [{ type: 'bar', x: D.Region, y: rv, marker: { color: rv.map(v => v > .1 ? '#FB7185' : '#4F6FFF') }, text: rv.map(v => pct(v)), textposition: 'outside', cliponaxis: false,
+      hovertemplate: '%{x}<br>Return rate %{y:.1%}<extra></extra>' }],
+      { ...base, yaxis: { ...base.yaxis, type: 'linear', tickformat: '.0%', rangemode: 'tozero' } }, cfg);
+  }
+
+  for (const id of ['f-year', 'f-region', 'f-category', 'f-segment']) document.getElementById(id).addEventListener('change', render);
+  document.getElementById('reset').addEventListener('click', () => { for (const id of ['f-year', 'f-region', 'f-category', 'f-segment']) document.getElementById(id).value = ''; render(); });
+  render();
+}
+</script>
+</body>
+</html>
