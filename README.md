@@ -23,6 +23,16 @@ The Sample Superstore dataset: 9,994 order lines from a US office-supplies retai
 
 **Recommendations:** cap discounts at 20% unless a promotion is approved, review pricing and supplier costs for Tables, and investigate why West customers return so much more.
 
+## Power BI version
+
+The same dashboard is also built in **Power BI Desktop**: [`powerbi/Sales Performance Dashboard.pbix`](powerbi/Sales%20Performance%20Dashboard.pbix).
+
+![Power BI dashboard](powerbi/powerbi_screenshot.png)
+
+* Loads the cleaned data (`data/processed/orders_clean.csv`) with Power Query.
+* DAX measures: `Total Sales = SUM(...[Sales])`, `Total Profit = SUM(...[Profit])`, `Profit Margin = DIVIDE([Total Profit], [Total Sales])`, `Orders = DISTINCTCOUNT(...[Order ID])` and `Return Rate`, the share of order lines returned.
+* Visuals: KPI cards, a monthly sales (columns) and profit (line) combo chart, profit by sub-category, return rate by region, plus Category and Region slicers that filter every visual.
+
 ## How it was built
 
 1. **Cleaning** (`src/clean.py`): the raw CSV was actually three spreadsheet tabs pasted into one file (orders, regional managers and returned orders). The script splits them apart, fixes data types, adds ship days, margin, a returned flag and the regional manager, then runs quality checks (unique rows, no missing values, no orders shipped before they were placed).
